@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: "ACP Harness Client"
+  main:
+    web-application-type: none
+    banner-mode: off
+  ai:
+    acp:
+      harness:
+#        runtime: github-copilot-cli
+#        model: claude-haiku-5.5
+        runtime: goose
+        model: deepseek-v4.1-flash
+        provider:
+          id: openai
+          api-type: openai
+          base-url: https://api.siemens.com/llm/v1
+          api-key: ${ACP_API_KEY}
+        on-unsupported: warn
+        permissions:
+          policy: ask
+        workspace: ./workspace
+        console:
+          enabled: false
+
+# Front end: fx (desktop window, default) or none.
+app:
+  # Harness profiles set up in the desktop's settings. The active one replaces everything
+  # under spring.ai.acp.harness above; with none active, the above is used.
+  harnesses:
+    file: ./harnesses.yaml
+  ui:
+    mode: fx
+    session: desktop
+    show-thoughts: true

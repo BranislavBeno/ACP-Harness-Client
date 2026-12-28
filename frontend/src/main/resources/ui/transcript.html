@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+	:root { color-scheme: light; }
+	body {
+		margin: 0; padding: 12px 16px 24px;
+		font-family: "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 1.45;
+		background: #f6f7f9; color: #1f2328;
+	}
+	.entry { margin: 6px 0; }
+	.bubble { padding: 8px 12px; border-radius: 10px; overflow-wrap: anywhere; }
+	.user { display: flex; justify-content: flex-end; }
+	.user .bubble { background: #0969da; color: #fff; white-space: pre-wrap; max-width: 80%; }
+	.assistant .bubble { background: #fff; border: 1px solid #d0d7de; }
+	.assistant.unprompted .bubble { border-style: dashed; }
+	.markdown > :first-child { margin-top: 0; }
+	.markdown > :last-child { margin-bottom: 0; }
+	.markdown pre { background: #f0f2f4; padding: 8px; border-radius: 6px; overflow-x: auto; }
+	.markdown code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; }
+	.markdown :not(pre) > code { background: #eff1f3; padding: 1px 4px; border-radius: 4px; }
+	.markdown table { border-collapse: collapse; }
+	.markdown th, .markdown td { border: 1px solid #d0d7de; padding: 4px 8px; }
+	.markdown blockquote { margin: 0; padding-left: 10px; border-left: 3px solid #d0d7de; color: #59636e; }
+	.meta { color: #59636e; font-size: 12px; margin: 2px 0; }
+	details { background: #fff; border: 1px solid #e1e4e8; border-radius: 6px; padding: 4px 8px; }
+	summary { cursor: pointer; color: #59636e; font-size: 13px; }
+	details pre {
+		white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto;
+		background: #f6f8fa; padding: 6px; border-radius: 4px; margin: 4px 0;
+		font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px;
+	}
+	.thought details { background: transparent; border-style: dashed; }
+	.badge { display: inline-block; min-width: 46px; text-align: center; border-radius: 8px; padding: 0 6px;
+		font-size: 11px; background: #eaeef2; color: #424a53; }
+	.badge.in_progress { background: #ddf4ff; color: #0969da; }
+	.badge.completed { background: #dafbe1; color: #1a7f37; }
+	.badge.failed { background: #ffebe9; color: #cf222e; }
+	.kind { font-size: 11px; color: #8c959f; }
+	.plan { background: #fff; border: 1px solid #e1e4e8; border-radius: 6px; padding: 4px 10px; }
+	.plan ul { list-style: none; padding-left: 4px; margin: 4px 0; }
+	.plan li.completed { color: #8c959f; text-decoration: line-through; }
+	.plan li.in_progress { font-weight: 600; }
+	.plan .prio { font-size: 11px; color: #cf222e; }
+	.status, .notice { font-size: 12px; color: #59636e; text-align: center; }
+	.status.error, .notice.error { color: #cf222e; }
+	.status.cancelled { font-style: italic; }
+	.notice { color: #9a6700; }
+	#empty { color: #8c959f; text-align: center; margin-top: 30vh; }
+</style>
+<script>
+	function nearBottom() {
+		return window.innerHeight + window.scrollY >= document.body.scrollHeight - 40;
+	}
+	var OPEN_LINK = 'acp-open-link:';
+	function upsert(id, html) {
+		var stick = nearBottom();
+		var empty = document.getElementById('empty');
+		if (empty) { empty.remove(); }
+		var template = document.createElement('template');
+		template.innerHTML = html;
+		var fresh = template.content.firstElementChild;
+		var old = document.getElementById(id);
+		if (old) {
+			old.querySelectorAll('details[open]').forEach(function (d) {
+				var k = d.getAttribute('data-k');
+				var match = fresh.querySelector('details[data-k="' + k + '"]');
+				if (match) { match.setAttribute('open', ''); }
+			});
+			old.replaceWith(fresh);
+		} else {
+			document.getElementById('log').appendChild(fresh);
+		}
+		if (stick) { window.scrollTo(0, document.body.scrollHeight); }
+	}
+	function clearAll(placeholder) {
+		var log = document.getElementById('log');
+		log.innerHTML = '';
+		var empty = document.createElement('div');
+		empty.id = 'empty';
+		empty.textContent = placeholder;
+		log.appendChild(empty);
+	}
+	document.addEventListener('click', function (e) {
+		var a = e.target.closest('a[href]');
+		if (a) {
+			e.preventDefault();
+			// The view listens for alerts with this prefix and opens the link outside.
+			alert(OPEN_LINK + a.href);
+		}
+	});
+</script>
+</head>
+<body>
+<div id="log"></div>
+</body>
+</html>
