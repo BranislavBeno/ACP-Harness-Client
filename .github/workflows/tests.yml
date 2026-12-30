@@ -13,17 +13,17 @@ jobs:
       ACP_API_KEY: dummy-key-for-ci
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
       - name: Get required JDK version
         run: |
           JDK_VERSION=$(./mvnw help:evaluate -Dexpression=java.version -q -DforceStdout)
-          echo "JDK_VERSION=$JDK_VERSION" >> "$GITHUB_ENV"
+          echo "JDK_VERSION=${JDK_VERSION%%.*}" >> "$GITHUB_ENV"
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: ${{ env.JDK_VERSION }}
           distribution: zulu
