@@ -32,6 +32,10 @@ jobs:
       - name: Setup TestLens
         uses: testlens-app/setup-testlens@v1
 
+      # ./workspace is gitignored but must exist for the context-load test
+      - name: Create agent workspace
+        run: mkdir -p workspace
+
       - name: Run Tests
         run: ./mvnw --batch-mode verify
 
